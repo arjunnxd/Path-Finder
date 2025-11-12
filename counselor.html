@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathFinder - Counselor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .session-card {
+            transition: all 0.3s ease;
+        }
+        
+        .session-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+        
+        .status-confirmed {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+        
+        .status-completed {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .tab-button {
+            transition: all 0.2s;
+        }
+
+        .tab-button.active {
+            border-bottom: 3px solid #7c3aed;
+            color: #7c3aed;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-white text-2xl font-bold">🎯 PathFinder Counselor</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <span class="text-white">Welcome, Dr. James Wilson</span>
+                    <a href="index.html" class="text-white hover:text-gray-200 transition text-sm">Student View</a>
+                    <a href="admin.html" class="text-white hover:text-gray-200 transition text-sm">Admin</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <div class="gradient-bg text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl font-bold">Counselor Dashboard</h1>
+            <p class="text-gray-100 mt-2">Manage your sessions and help students find their path</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <section class="py-6 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+                    <p class="text-gray-500 text-sm font-semibold uppercase">Upcoming Sessions</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2" id="upcomingSessions">0</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+                    <p class="text-gray-500 text-sm font-semibold uppercase">Completed Today</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2" id="completedToday">0</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
+                    <p class="text-gray-500 text-sm font-semibold uppercase">Total Students</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">28</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6 border-l-4 border-yellow-500">
+                    <p class="text-gray-500 text-sm font-semibold uppercase">Avg Rating</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">4.8 ⭐</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tabs Navigation -->
+    <section class="py-6 bg-white border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 border-b">
+                <button onclick="switchTab('upcoming')" id="tab-upcoming" class="tab-button active pb-4 px-2 text-gray-600">
+                    Upcoming Sessions
+                </button>
+                <button onclick="switchTab('completed')" id="tab-completed" class="tab-button pb-4 px-2 text-gray-600">
+                    Completed Sessions
+                </button>
+                <button onclick="switchTab('notes')" id="tab-notes" class="tab-button pb-4 px-2 text-gray-600">
+                    Session Notes
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Sessions Tab -->
+    <section id="content-upcoming" class="tab-content py-8 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Upcoming Sessions</h2>
+                <button onclick="refreshSessions()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition font-semibold">
+                    🔄 Refresh
+                </button>
+            </div>
+
+            <div id="upcomingSessionsList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Sessions will be loaded here -->
+            </div>
+
+            <div id="noUpcomingSessions" class="text-center py-12 bg-white rounded-xl shadow hidden">
+                <p class="text-gray-500 text-lg">No upcoming sessions</p>
+                <p class="text-gray-400 text-sm mt-2">Your scheduled sessions will appear here</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Completed Sessions Tab -->
+    <section id="content-completed" class="tab-content py-8 bg-gray-50 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Completed Sessions</h2>
+
+            <div id="completedSessionsList" class="space-y-4">
+                <!-- Completed sessions will be loaded here -->
+            </div>
+
+            <div id="noCompletedSessions" class="text-center py-12 bg-white rounded-xl shadow hidden">
+                <p class="text-gray-500 text-lg">No completed sessions yet</p>
+                <p class="text-gray-400 text-sm mt-2">Completed sessions will appear here</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Session Notes Tab -->
+    <section id="content-notes" class="tab-content py-8 bg-gray-50 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Session Notes</h2>
+                <button onclick="openAddNoteModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold">
+                    ➕ Add Note
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Sample Notes -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">Alex Johnson - Career Guidance</h3>
+                            <p class="text-sm text-gray-500">Session on Nov 10, 2024</p>
+                        </div>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-semibold">Edit</button>
+                    </div>
+                    <p class="text-gray-700">Student expressed strong interest in data science. Discussed Python programming and machine learning basics. Recommended starting with online courses. Follow-up session scheduled for next month.</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">Maria Garcia - Tech Career Path</h3>
+                            <p class="text-sm text-gray-500">Session on Nov 8, 2024</p>
+                        </div>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-semibold">Edit</button>
+                    </div>
+                    <p class="text-gray-700">Exploring transition from marketing to UX design. Strong creative background. Advised on portfolio development and UX certification programs. Very motivated student.</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">David Chen - Engineering Counseling</h3>
+                            <p class="text-sm text-gray-500">Session on Nov 5, 2024</p>
+                        </div>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-semibold">Edit</button>
+                    </div>
+                    <p class="text-gray-700">Discussed renewable energy career opportunities. Strong technical aptitude. Recommended sustainability courses and internship opportunities in solar energy companies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Session Details Modal -->
+    <div id="sessionDetailsModal" class="modal">
+        <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Session Details</h3>
+                <button onclick="closeSessionDetailsModal()" class="text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            </div>
+            
+            <div id="sessionDetailsContent"></div>
+
+            <div class="mt-6">
+                <h4 class="font-bold text-gray-800 mb-3">Session Notes</h4>
+                <textarea id="sessionNotes" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Add your session notes here..."></textarea>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+                <button onclick="markSessionComplete()" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">
+                    ✓ Mark Complete
+                </button>
+                <button onclick="rescheduleSession()" class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                    📅 Reschedule
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Note Modal -->
+    <div id="addNoteModal" class="modal">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Add Session Note</h3>
+                <button onclick="closeAddNoteModal()" class="text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            </div>
+            
+            <form onsubmit="addNote(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Student Name</label>
+                    <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter student name">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Session Title</label>
+                    <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="e.g., Career Guidance">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Notes</label>
+                    <textarea rows="4" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Write your session notes..."></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">
+                    Save Note
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = null;
+
+        // Load sessions on page load
+        window.onload = function() {
+            refreshSessions();
+        };
+
+        function refreshSessions() {
+            const sessions = JSON.parse(localStorage.getItem('counselingSessions') || '[]');
+            
+            // Filter sessions for this counselor (using Dr. James Wilson as example)
+            const mySessions = sessions.filter(s => s.counselorName === 'Dr. James Wilson');
+            
+            const upcoming = mySessions.filter(s => s.status === 'Pending' || s.status === 'Confirmed');
+            const completed = mySessions.filter(s => s.status === 'Completed');
+            
+            document.getElementById('upcomingSessions').textContent = upcoming.length;
+            document.getElementById('completedToday').textContent = completed.length;
+            
+            displayUpcomingSessions(upcoming);
+            displayCompletedSessions(completed);
+        }
+
+        function displayUpcomingSessions(sessions) {
+            const container = document.getElementById('upcomingSessionsList');
+            const noSessions = document.getElementById('noUpcomingSessions');
+            
+            if (sessions.length === 0) {
+                container.innerHTML = '';
+                noSessions.classList.remove('hidden');
+                return;
+            }
+            
+            noSessions.classList.add('hidden');
+            
+            container.innerHTML = sessions.map(session => `
+                <div class="bg-white rounded-xl shadow-lg p-6 session-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">${session.studentName || 'Student'}</h3>
+                            <p class="text-gray-600 text-sm">${session.email}</p>
+                        </div>
+                        <span class="status-badge status-${session.status.toLowerCase()}">${session.status}</span>
+                    </div>
+                    
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-gray-700">
+                            <span class="mr-2">📅</span>
+                            <span>${session.date}</span>
+                        </div>
+                        <div class="flex items-center text-gray-700">
+                            <span class="mr-2">🕐</span>
+                            <span>${session.time}</span>
+                        </div>
+                    </div>
+                    
+                    ${session.message ? `
+                        <div class="bg-gray-50 rounded-lg p-3 mb-4">
+                            <p class="text-sm text-gray-700"><strong>Message:</strong> ${session.message}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <button onclick="viewSessionDetails('${session.id}')" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition font-semibold">
+                        View Details
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function displayCompletedSessions(sessions) {
+            const container = document.getElementById('completedSessionsList');
+            const noSessions = document.getElementById('noCompletedSessions');
+            
+            if (sessions.length === 0) {
+                container.innerHTML = '';
+                noSessions.classList.remove('hidden');
+                return;
+            }
+            
+            noSessions.classList.add('hidden');
+            
+            container.innerHTML = sessions.map(session => `
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-gray-800">${session.studentName || 'Student'}</h3>
+                            <p class="text-gray-600 text-sm mb-2">${session.email}</p>
+                            <div class="flex items-center text-gray-600 text-sm">
+                                <span class="mr-4">📅 ${session.date}</span>
+                                <span>🕐 ${session.time}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="status-badge status-completed">Completed</span>
+                            <p class="text-sm text-gray-500 mt-2">✓ Session completed</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            
+            // Add active class to selected tab
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function viewSessionDetails(sessionId) {
+            currentSessionId = sessionId;
+            const sessions = JSON.parse(localStorage.getItem('counselingSessions') || '[]');
+            const session = sessions.find(s => s.id === sessionId);
+            
+            if (!session) return;
+            
+            const content = `
+                <div class="space-y-4">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-bold text-gray-800 mb-2">Student Information</h4>
+                        <p><strong>Name:</strong> ${session.studentName || 'N/A'}</p>
+                        <p><strong>Email:</strong> ${session.email}</p>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-bold text-gray-800 mb-2">Session Details</h4>
+                        <p><strong>Date:</strong> ${session.date}</p>
+                        <p><strong>Time:</strong> ${session.time}</p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${session.status.toLowerCase()}">${session.status}</span></p>
+                    </div>
+                    
+                    ${session.message ? `
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h4 class="font-bold text-gray-800 mb-2">Student Message</h4>
+                            <p>${session.message}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('sessionDetailsContent').innerHTML = content;
+            document.getElementById('sessionDetailsModal').classList.add('active');
+        }
+
+        function closeSessionDetailsModal() {
+            document.getElementById('sessionDetailsModal').classList.remove('active');
+            currentSessionId = null;
+        }
+
+        function markSessionComplete() {
+            if (!currentSessionId) return;
+            
+            let sessions = JSON.parse(localStorage.getItem('counselingSessions') || '[]');
+            const sessionIndex = sessions.findIndex(s => s.id === currentSessionId);
+            
+            if (sessionIndex !== -1) {
+                sessions[sessionIndex].status = 'Completed';
+                const notes = document.getElementById('sessionNotes').value;
+                if (notes) {
+                    sessions[sessionIndex].notes = notes;
+                }
+                localStorage.setItem('counselingSessions', JSON.stringify(sessions));
+                alert('✅ Session marked as complete!');
+                closeSessionDetailsModal();
+                refreshSessions();
+            }
+        }
+
+        function rescheduleSession() {
+            alert('📅 Reschedule functionality - Student will receive a notification to choose a new time slot.');
+        }
+
+        function openAddNoteModal() {
+            document.getElementById('addNoteModal').classList.add('active');
+        }
+
+        function closeAddNoteModal() {
+            document.getElementById('addNoteModal').classList.remove('active');
+        }
+
+        function addNote(event) {
+            event.preventDefault();
+            alert('✅ Note added successfully!');
+            closeAddNoteModal();
+            event.target.reset();
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const detailsModal = document.getElementById('sessionDetailsModal');
+            const noteModal = document.getElementById('addNoteModal');
+            
+            if (event.target === detailsModal) {
+                closeSessionDetailsModal();
+            }
+            if (event.target === noteModal) {
+                closeAddNoteModal();
+            }
+        }
+    </script>
+</body>
+</html>

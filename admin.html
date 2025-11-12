@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathFinder - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+        
+        .status-confirmed {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+        
+        .status-completed {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-white text-2xl font-bold">🎯 PathFinder Admin</span>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-white hover:text-gray-200 transition">Student View</a>
+                    <a href="counselor.html" class="text-white hover:text-gray-200 transition">Counselor View</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <div class="gradient-bg text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl font-bold">Admin Dashboard</h1>
+            <p class="text-gray-100 mt-2">Manage sessions, resources, and track engagement</p>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <section class="py-8 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Stat Card 1 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 stat-card border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm font-semibold uppercase">Total Students</p>
+                            <p class="text-3xl font-bold text-gray-800 mt-2">1,247</p>
+                        </div>
+                        <div class="text-5xl">👥</div>
+                    </div>
+                    <p class="text-green-600 text-sm mt-4">↑ 12% from last month</p>
+                </div>
+
+                <!-- Stat Card 2 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 stat-card border-l-4 border-purple-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm font-semibold uppercase">Sessions Booked</p>
+                            <p class="text-3xl font-bold text-gray-800 mt-2" id="totalSessions">0</p>
+                        </div>
+                        <div class="text-5xl">📅</div>
+                    </div>
+                    <p class="text-green-600 text-sm mt-4">↑ 8% from last week</p>
+                </div>
+
+                <!-- Stat Card 3 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 stat-card border-l-4 border-green-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm font-semibold uppercase">Active Counselors</p>
+                            <p class="text-3xl font-bold text-gray-800 mt-2">6</p>
+                        </div>
+                        <div class="text-5xl">👨‍💼</div>
+                    </div>
+                    <p class="text-gray-600 text-sm mt-4">All counselors active</p>
+                </div>
+
+                <!-- Stat Card 4 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 stat-card border-l-4 border-yellow-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm font-semibold uppercase">Top Resource</p>
+                            <p class="text-xl font-bold text-gray-800 mt-2">AI Development</p>
+                        </div>
+                        <div class="text-5xl">🤖</div>
+                    </div>
+                    <p class="text-gray-600 text-sm mt-4">342 views this month</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Session Management -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Counseling Sessions</h2>
+                <button onclick="refreshSessions()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition font-semibold">
+                    🔄 Refresh
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Session ID</th>
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Student Name</th>
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Counselor</th>
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Date & Time</th>
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionsTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Sessions will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="noSessions" class="text-center py-12 hidden">
+                    <p class="text-gray-500 text-lg">No sessions scheduled yet</p>
+                    <p class="text-gray-400 text-sm mt-2">Sessions will appear here when students book appointments</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resource Management -->
+    <section class="py-8 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Resource Management</h2>
+                <button onclick="openAddResourceModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold">
+                    ➕ Add New Resource
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Resource Card 1 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Data Science Resources</h3>
+                            <p class="text-gray-600 text-sm mt-1">3 courses, 2 certifications</p>
+                        </div>
+                        <span class="text-3xl">💻</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">Edit</button>
+                        <button class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm font-semibold">Delete</button>
+                    </div>
+                </div>
+
+                <!-- Resource Card 2 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">AI Development Resources</h3>
+                            <p class="text-gray-600 text-sm mt-1">3 courses, 2 certifications</p>
+                        </div>
+                        <span class="text-3xl">🤖</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">Edit</button>
+                        <button class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm font-semibold">Delete</button>
+                    </div>
+                </div>
+
+                <!-- Resource Card 3 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Digital Marketing Resources</h3>
+                            <p class="text-gray-600 text-sm mt-1">3 courses, 2 certifications</p>
+                        </div>
+                        <span class="text-3xl">📱</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">Edit</button>
+                        <button class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm font-semibold">Delete</button>
+                    </div>
+                </div>
+
+                <!-- Resource Card 4 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">UX/UI Design Resources</h3>
+                            <p class="text-gray-600 text-sm mt-1">3 courses, 2 certifications</p>
+                        </div>
+                        <span class="text-3xl">🎨</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">Edit</button>
+                        <button class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm font-semibold">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Counselor Management -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Manage Counselors</h2>
+                <button onclick="openAddCounselorModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold">
+                    ➕ Add Counselor
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Counselor Management Card -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-3xl mb-4">👨‍💼</div>
+                    <h3 class="text-lg font-bold mb-2 text-gray-800">Dr. James Wilson</h3>
+                    <p class="text-purple-600 font-semibold mb-1 text-sm">Technology & Engineering</p>
+                    <p class="text-gray-600 mb-4 text-sm">Active • 15+ years exp</p>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">Edit</button>
+                        <button class="flex-1 bg-gray-600 text-white px-3 py-2 rounded-lg hover:bg-gray-700 transition text-sm font-semibold">Deactivate</button>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-xl p-6">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-3xl mb-4">👩‍💼</div>
+                    <h3 class="text-lg font-bold mb-2 text-gray-800">Sarah Martinez</h3>
+                    <p class="text-purple-600 font-semibold mb-1 text-sm">Business & Marketing</p>
+                    <p class="text-gray-600 mb-4 text-sm">Active • 12+ years exp</p>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">Edit</button>
+                        <button class="flex-1 bg-gray-600 text-white px-3 py-2 rounded-lg hover:bg-gray-700 transition text-sm font-semibold">Deactivate</button>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-xl p-6">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-3xl mb-4">👨‍💼</div>
+                    <h3 class="text-lg font-bold mb-2 text-gray-800">Dr. Michael Chen</h3>
+                    <p class="text-purple-600 font-semibold mb-1 text-sm">Healthcare & Life Sciences</p>
+                    <p class="text-gray-600 mb-4 text-sm">Active • 10+ years exp</p>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">Edit</button>
+                        <button class="flex-1 bg-gray-600 text-white px-3 py-2 rounded-lg hover:bg-gray-700 transition text-sm font-semibold">Deactivate</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Resource Modal -->
+    <div id="addResourceModal" class="modal">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Add New Resource</h3>
+                <button onclick="closeAddResourceModal()" class="text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            </div>
+            
+            <form onsubmit="addResource(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Career Field</label>
+                    <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="e.g., Data Science">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Resource Type</label>
+                    <select required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <option value="">Select type</option>
+                        <option value="Course">Course</option>
+                        <option value="Certification">Certification</option>
+                        <option value="Book">Book</option>
+                        <option value="Video">Video</option>
+                    </select>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Resource Name</label>
+                    <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Resource title">
+                </div>
+
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">
+                    Add Resource
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Counselor Modal -->
+    <div id="addCounselorModal" class="modal">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Add New Counselor</h3>
+                <button onclick="closeAddCounselorModal()" class="text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            </div>
+            
+            <form onsubmit="addCounselor(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                    <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Dr. John Doe">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Specialization</label>
+                    <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="e.g., Technology & Engineering">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Years of Experience</label>
+                    <input type="number" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="10">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                    <input type="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="counselor@pathfinder.com">
+                </div>
+
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">
+                    Add Counselor
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Load sessions on page load
+        window.onload = function() {
+            refreshSessions();
+        };
+
+        function refreshSessions() {
+            const sessions = JSON.parse(localStorage.getItem('counselingSessions') || '[]');
+            const tbody = document.getElementById('sessionsTableBody');
+            const noSessions = document.getElementById('noSessions');
+            const totalSessionsEl = document.getElementById('totalSessions');
+            
+            totalSessionsEl.textContent = sessions.length;
+            
+            if (sessions.length === 0) {
+                tbody.innerHTML = '';
+                noSessions.classList.remove('hidden');
+                return;
+            }
+            
+            noSessions.classList.add('hidden');
+            
+            tbody.innerHTML = sessions.map(session => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${session.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${session.studentName || 'N/A'}</div>
+                        <div class="text-sm text-gray-500">${session.email}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${session.counselorName}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${session.date}</div>
+                        <div class="text-sm text-gray-500">${session.time}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="status-badge status-${session.status.toLowerCase()}">${session.status}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="updateStatus('${session.id}', 'Confirmed')" class="text-green-600 hover:text-green-900 mr-3">Confirm</button>
+                        <button onclick="updateStatus('${session.id}', 'Completed')" class="text-blue-600 hover:text-blue-900">Complete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStatus(sessionId, newStatus) {
+            let sessions = JSON.parse(localStorage.getItem('counselingSessions') || '[]');
+            const sessionIndex = sessions.findIndex(s => s.id === sessionId);
+            
+            if (sessionIndex !== -1) {
+                sessions[sessionIndex].status = newStatus;
+                localStorage.setItem('counselingSessions', JSON.stringify(sessions));
+                refreshSessions();
+                alert(`✅ Session ${sessionId} marked as ${newStatus}!`);
+            }
+        }
+
+        function openAddResourceModal() {
+            document.getElementById('addResourceModal').classList.add('active');
+        }
+
+        function closeAddResourceModal() {
+            document.getElementById('addResourceModal').classList.remove('active');
+        }
+
+        function addResource(event) {
+            event.preventDefault();
+            alert('✅ Resource added successfully!');
+            closeAddResourceModal();
+            event.target.reset();
+        }
+
+        function openAddCounselorModal() {
+            document.getElementById('addCounselorModal').classList.add('active');
+        }
+
+        function closeAddCounselorModal() {
+            document.getElementById('addCounselorModal').classList.remove('active');
+        }
+
+        function addCounselor(event) {
+            event.preventDefault();
+            alert('✅ Counselor added successfully!');
+            closeAddCounselorModal();
+            event.target.reset();
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const resourceModal = document.getElementById('addResourceModal');
+            const counselorModal = document.getElementById('addCounselorModal');
+            
+            if (event.target === resourceModal) {
+                closeAddResourceModal();
+            }
+            if (event.target === counselorModal) {
+                closeAddCounselorModal();
+            }
+        }
+    </script>
+</body>
+</html>

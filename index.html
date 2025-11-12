@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathFinder - Career Guidance Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            animation: slideUp 0.3s;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .skill-tag {
+            transition: all 0.2s;
+        }
+        
+        .skill-tag:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-white text-2xl font-bold">🎯 PathFinder</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#careers" class="text-white hover:text-gray-200 transition">Explore Careers</a>
+                    <a href="#skills" class="text-white hover:text-gray-200 transition">Skills Tool</a>
+                    <a href="#counseling" class="text-white hover:text-gray-200 transition">Book Session</a>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="admin.html" class="text-white hover:text-gray-200 text-sm">Admin</a>
+                    <a href="counselor.html" class="text-white hover:text-gray-200 text-sm">Counselor</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-5xl md:text-6xl font-bold mb-6">Find Your Perfect Career Path</h1>
+            <p class="text-xl md:text-2xl mb-8 text-gray-100">Explore careers, discover your strengths, and get expert guidance</p>
+            <a href="#careers" class="bg-white text-purple-700 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition inline-block">Start Exploring</a>
+        </div>
+    </section>
+
+    <!-- Career Exploration Section -->
+    <section id="careers" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-4 text-gray-800">Explore Career Paths</h2>
+            <p class="text-center text-gray-600 mb-12 text-lg">Discover exciting opportunities across various industries</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Career Card 1 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="text-4xl mb-4">💻</div>
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Data Science</h3>
+                    <p class="text-gray-600 mb-4">Analyze complex data sets and drive business decisions through insights and predictive modeling.</p>
+                    <button onclick="showResources('Data Science')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">View Resources</button>
+                </div>
+
+                <!-- Career Card 2 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="text-4xl mb-4">🌱</div>
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Renewable Energy</h3>
+                    <p class="text-gray-600 mb-4">Shape the future of sustainable energy and combat climate change through innovative solutions.</p>
+                    <button onclick="showResources('Renewable Energy')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">View Resources</button>
+                </div>
+
+                <!-- Career Card 3 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="text-4xl mb-4">📱</div>
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Digital Marketing</h3>
+                    <p class="text-gray-600 mb-4">Create compelling campaigns and grow brands in the digital landscape.</p>
+                    <button onclick="showResources('Digital Marketing')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">View Resources</button>
+                </div>
+
+                <!-- Career Card 4 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="text-4xl mb-4">🤖</div>
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">AI Development</h3>
+                    <p class="text-gray-600 mb-4">Build intelligent systems and machine learning models that transform industries.</p>
+                    <button onclick="showResources('AI Development')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">View Resources</button>
+                </div>
+
+                <!-- Career Card 5 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="text-4xl mb-4">🏥</div>
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">Healthcare Administration</h3>
+                    <p class="text-gray-600 mb-4">Manage healthcare facilities and improve patient care through effective administration.</p>
+                    <button onclick="showResources('Healthcare Administration')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">View Resources</button>
+                </div>
+
+                <!-- Career Card 6 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="text-4xl mb-4">🎨</div>
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">UX/UI Design</h3>
+                    <p class="text-gray-600 mb-4">Create intuitive and beautiful digital experiences that delight users.</p>
+                    <button onclick="showResources('UX/UI Design')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">View Resources</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills & Interests Tool -->
+    <section id="skills" class="py-16 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-4 text-gray-800">Discover Your Career Match</h2>
+            <p class="text-center text-gray-600 mb-12 text-lg">Tell us about your interests and skills</p>
+            
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <form id="skillsForm" onsubmit="analyzeSkills(event)">
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3 text-lg">Your Interests</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="interest" value="Technology" class="w-5 h-5 text-purple-600">
+                                <span>Technology</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="interest" value="Business" class="w-5 h-5 text-purple-600">
+                                <span>Business</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="interest" value="Creative Arts" class="w-5 h-5 text-purple-600">
+                                <span>Creative Arts</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="interest" value="Science" class="w-5 h-5 text-purple-600">
+                                <span>Science</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="interest" value="Healthcare" class="w-5 h-5 text-purple-600">
+                                <span>Healthcare</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="interest" value="Education" class="w-5 h-5 text-purple-600">
+                                <span>Education</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3 text-lg">Your Skills</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="skill" value="Problem Solving" class="w-5 h-5 text-purple-600">
+                                <span>Problem Solving</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="skill" value="Communication" class="w-5 h-5 text-purple-600">
+                                <span>Communication</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="skill" value="Creativity" class="w-5 h-5 text-purple-600">
+                                <span>Creativity</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="skill" value="Leadership" class="w-5 h-5 text-purple-600">
+                                <span>Leadership</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="skill" value="Analysis" class="w-5 h-5 text-purple-600">
+                                <span>Analysis</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="skill" value="Teamwork" class="w-5 h-5 text-purple-600">
+                                <span>Teamwork</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-purple-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-purple-700 transition">
+                        Find My Career Matches
+                    </button>
+                </form>
+
+                <div id="matchResults" class="mt-8 hidden">
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">🎯 Your Top 3 Matched Career Fields</h3>
+                    <div id="matchList" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Counseling Scheduler -->
+    <section id="counseling" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-4 text-gray-800">Book a Counseling Session</h2>
+            <p class="text-center text-gray-600 mb-12 text-lg">Connect with our expert career counselors</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Counselor 1 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center text-4xl mb-4">👨‍💼</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Dr. James Wilson</h3>
+                    <p class="text-purple-600 font-semibold mb-2">Technology & Engineering</p>
+                    <p class="text-gray-600 mb-4 text-sm">15+ years experience in tech career guidance</p>
+                    <button onclick="openScheduleModal('Dr. James Wilson', 'C001')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">Schedule Session</button>
+                </div>
+
+                <!-- Counselor 2 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center text-4xl mb-4">👩‍💼</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Sarah Martinez</h3>
+                    <p class="text-purple-600 font-semibold mb-2">Business & Marketing</p>
+                    <p class="text-gray-600 mb-4 text-sm">12+ years in business development counseling</p>
+                    <button onclick="openScheduleModal('Sarah Martinez', 'C002')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">Schedule Session</button>
+                </div>
+
+                <!-- Counselor 3 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center text-4xl mb-4">👨‍💼</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Dr. Michael Chen</h3>
+                    <p class="text-purple-600 font-semibold mb-2">Healthcare & Life Sciences</p>
+                    <p class="text-gray-600 mb-4 text-sm">10+ years in medical career counseling</p>
+                    <button onclick="openScheduleModal('Dr. Michael Chen', 'C003')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">Schedule Session</button>
+                </div>
+
+                <!-- Counselor 4 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center text-4xl mb-4">👩‍💼</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Emily Roberts</h3>
+                    <p class="text-purple-600 font-semibold mb-2">Creative Arts & Design</p>
+                    <p class="text-gray-600 mb-4 text-sm">8+ years in creative industry guidance</p>
+                    <button onclick="openScheduleModal('Emily Roberts', 'C004')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">Schedule Session</button>
+                </div>
+
+                <!-- Counselor 5 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center text-4xl mb-4">👨‍💼</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Prof. David Kumar</h3>
+                    <p class="text-purple-600 font-semibold mb-2">Science & Research</p>
+                    <p class="text-gray-600 mb-4 text-sm">20+ years in academic counseling</p>
+                    <button onclick="openScheduleModal('Prof. David Kumar', 'C005')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">Schedule Session</button>
+                </div>
+
+                <!-- Counselor 6 -->
+                <div class="bg-white border border-gray-200 rounded-xl p-6 card-hover">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center text-4xl mb-4">👩‍💼</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-800">Lisa Anderson</h3>
+                    <p class="text-purple-600 font-semibold mb-2">Finance & Consulting</p>
+                    <p class="text-gray-600 mb-4 text-sm">14+ years in financial services guidance</p>
+                    <button onclick="openScheduleModal('Lisa Anderson', 'C006')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition w-full font-semibold">Schedule Session</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Schedule Session</h3>
+                <button onclick="closeScheduleModal()" class="text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            </div>
+            
+            <form id="scheduleForm" onsubmit="submitSchedule(event)">
+                <input type="hidden" id="counselorId" name="counselorId">
+                <input type="hidden" id="counselorName" name="counselorName">
+                
+                <div class="mb-4">
+                    <p class="text-gray-600">Counselor: <span id="modalCounselorName" class="font-semibold text-purple-600"></span></p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Your Name</label>
+                    <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter your full name">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                    <input type="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="your.email@example.com">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Preferred Date</label>
+                    <input type="date" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Preferred Time</label>
+                    <select required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <option value="">Select time</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                    </select>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Message (Optional)</label>
+                    <textarea rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Tell us what you'd like to discuss..."></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-bold hover:bg-purple-700 transition">
+                    Confirm Booking
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resources Modal -->
+    <div id="resourcesModal" class="modal">
+        <div class="modal-content bg-white rounded-xl p-8 max-w-2xl w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800" id="resourceTitle"></h3>
+                <button onclick="closeResourcesModal()" class="text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            </div>
+            
+            <div id="resourceContent" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-2xl font-bold mb-4">🎯 PathFinder</h3>
+            <p class="mb-4">Empowering students to find their perfect career path</p>
+            <p class="text-sm text-gray-200">&copy; 2024 PathFinder. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Career matching logic
+        const careerDatabase = {
+            'Technology': ['Data Science', 'AI Development', 'Software Engineering'],
+            'Business': ['Digital Marketing', 'Business Analytics', 'Management Consulting'],
+            'Creative Arts': ['UX/UI Design', 'Content Creation', 'Brand Strategy'],
+            'Science': ['Renewable Energy', 'Biotechnology', 'Research Science'],
+            'Healthcare': ['Healthcare Administration', 'Medical Technology', 'Public Health'],
+            'Education': ['Educational Technology', 'Curriculum Development', 'Academic Counseling']
+        };
+
+        function analyzeSkills(event) {
+            event.preventDefault();
+            
+            const interests = Array.from(document.querySelectorAll('input[name="interest"]:checked')).map(el => el.value);
+            const skills = Array.from(document.querySelectorAll('input[name="skill"]:checked')).map(el => el.value);
+            
+            if (interests.length === 0) {
+                alert('Please select at least one interest!');
+                return;
+            }
+
+            const matches = [];
+            interests.forEach(interest => {
+                if (careerDatabase[interest]) {
+                    matches.push(...careerDatabase[interest]);
+                }
+            });
+
+            const top3 = matches.slice(0, 3);
+            displayMatches(top3, skills);
+        }
+
+        function displayMatches(careers, skills) {
+            const matchResults = document.getElementById('matchResults');
+            const matchList = document.getElementById('matchList');
+            
+            matchList.innerHTML = '';
+            careers.forEach((career, index) => {
+                const matchCard = `
+                    <div class="bg-gradient-to-r from-purple-50 to-indigo-50 border-l-4 border-purple-600 p-6 rounded-lg">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-800 mb-2">${index + 1}. ${career}</h4>
+                                <p class="text-gray-600 mb-2">Match Score: ${95 - (index * 5)}%</p>
+                                <p class="text-sm text-gray-600">Your skills align well with this career path!</p>
+                            </div>
+                            <span class="text-3xl">${index === 0 ? '🏆' : index === 1 ? '🥈' : '🥉'}</span>
+                        </div>
+                    </div>
+                `;
+                matchList.innerHTML += matchCard;
+            });
+            
+            matchResults.classList.remove('hidden');
+            matchResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Schedule modal functions
+        function openScheduleModal(counselorName, counselorId) {
+            document.getElementById('modalCounselorName').textContent = counselorName;
+            document.getElementById('counselorId').value = counselorId;
+            document.getElementById('counselorName').value = counselorName;
+            document.getElementById('scheduleModal').classList.add('active');
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('scheduleModal').classList.remove('active');
+            document.getElementById('scheduleForm').reset();
+        }
+
+        function submitSchedule(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const sessionData = {
+                studentName: formData.get('studentName') || event.target[2].value,
+                email: event.target[3].value,
+                date: event.target[4].value,
+                time: event.target[5].value,
+                message: event.target[6].value,
+                counselorId: formData.get('counselorId'),
+                counselorName: formData.get('counselorName'),
+                status: 'Pending',
+                bookedAt: new Date().toISOString()
+            };
+
+            // Save to localStorage (simulating database)
+            let sessions = JSON.parse(localStorage.getItem('counselingSessions') || '[]');
+            sessionData.id = 'S' + (sessions.length + 1).toString().padStart(3, '0');
+            sessions.push(sessionData);
+            localStorage.setItem('counselingSessions', JSON.stringify(sessions));
+
+            alert('✅ Session booked successfully! You will receive a confirmation email shortly.');
+            closeScheduleModal();
+        }
+
+        // Resources modal functions
+        function showResources(career) {
+            const resources = {
+                'Data Science': {
+                    courses: ['Python for Data Science', 'Machine Learning Fundamentals', 'Statistical Analysis'],
+                    certifications: ['Google Data Analytics', 'IBM Data Science Professional'],
+                    books: ['Data Science from Scratch', 'Python Data Science Handbook']
+                },
+                'Renewable Energy': {
+                    courses: ['Solar Energy Engineering', 'Wind Power Technology', 'Sustainable Energy Systems'],
+                    certifications: ['NABCEP Solar Certification', 'Energy Management Professional'],
+                    books: ['Renewable Energy Resources', 'Solar Engineering']
+                },
+                'Digital Marketing': {
+                    courses: ['SEO Mastery', 'Social Media Marketing', 'Content Marketing Strategy'],
+                    certifications: ['Google Ads Certification', 'HubSpot Content Marketing'],
+                    books: ['Digital Marketing for Dummies', 'Jab, Jab, Jab, Right Hook']
+                },
+                'AI Development': {
+                    courses: ['Deep Learning Specialization', 'Natural Language Processing', 'Computer Vision'],
+                    certifications: ['TensorFlow Developer Certificate', 'AWS Machine Learning'],
+                    books: ['Hands-On Machine Learning', 'Deep Learning with Python']
+                },
+                'Healthcare Administration': {
+                    courses: ['Healthcare Management', 'Medical Office Administration', 'Health Information Systems'],
+                    certifications: ['Certified Medical Manager', 'Healthcare Compliance Certification'],
+                    books: ['Healthcare Operations Management', 'The Healthcare Quality Book']
+                },
+                'UX/UI Design': {
+                    courses: ['User Experience Design', 'UI Design Fundamentals', 'Figma Masterclass'],
+                    certifications: ['Google UX Design Certificate', 'Adobe Certified Professional'],
+                    books: ['Don\'t Make Me Think', 'The Design of Everyday Things']
+                }
+            };
+
+            const careerResources = resources[career] || {
+                courses: ['Introduction to ' + career, 'Advanced ' + career, 'Professional ' + career],
+                certifications: ['Professional Certification in ' + career],
+                books: ['Guide to ' + career, 'Mastering ' + career]
+            };
+
+            document.getElementById('resourceTitle').textContent = career + ' Resources';
+            
+            const content = `
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-3">📚 Recommended Courses</h4>
+                    <ul class="space-y-2">
+                        ${careerResources.courses.map(course => `
+                            <li class="flex items-start">
+                                <span class="text-purple-600 mr-2">•</span>
+                                <span class="text-gray-700">${course}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-3">🏆 Certifications</h4>
+                    <ul class="space-y-2">
+                        ${careerResources.certifications.map(cert => `
+                            <li class="flex items-start">
+                                <span class="text-purple-600 mr-2">•</span>
+                                <span class="text-gray-700">${cert}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <div class="mb-4">
+                    <h4 class="text-lg font-bold text-gray-800 mb-3">📖 Books & Resources</h4>
+                    <ul class="space-y-2">
+                        ${careerResources.books.map(book => `
+                            <li class="flex items-start">
+                                <span class="text-purple-600 mr-2">•</span>
+                                <span class="text-gray-700">${book}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('resourceContent').innerHTML = content;
+            document.getElementById('resourcesModal').classList.add('active');
+        }
+
+        function closeResourcesModal() {
+            document.getElementById('resourcesModal').classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const scheduleModal = document.getElementById('scheduleModal');
+            const resourcesModal = document.getElementById('resourcesModal');
+            
+            if (event.target === scheduleModal) {
+                closeScheduleModal();
+            }
+            if (event.target === resourcesModal) {
+                closeResourcesModal();
+            }
+        }
+    </script>
+</body>
+</html>
+                '
